@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Alerts, frames and windows - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Alerts, frames and windows</h1>
+
+  <div class="card">
+    <h2>JavaScript dialogs</h2>
+    <button id="js-alert">Show alert</button>
+    <button id="js-confirm">Show confirm</button>
+    <button id="js-prompt">Show prompt</button>
+    <p id="dialog-result"></p>
+  </div>
+
+  <div class="card">
+    <h2>An iframe (payment widget)</h2>
+    <iframe id="payment-frame" name="payment" src="frame.html" style="width: 100%; height: 300px; border: 1px solid #dcdcd6; border-radius: 6px"></iframe>
+  </div>
+
+  <div class="card">
+    <h2>Tabs and windows</h2>
+    <a href="newtab.html" target="_blank" id="open-tab">Open terms in a new tab</a>
+    <button class="secondary" id="open-popup" style="margin-left: 16px">Open help popup</button>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  const out = document.getElementById('dialog-result');
+  document.getElementById('js-alert').addEventListener('click', () => { alert('Order saved!'); out.textContent = 'Alert closed'; });
+  document.getElementById('js-confirm').addEventListener('click', () => { out.textContent = confirm('Delete this item?') ? 'You clicked OK' : 'You clicked Cancel'; });
+  document.getElementById('js-prompt').addEventListener('click', () => {
+    const name = prompt('What is your name?');
+    out.textContent = name === null ? 'Prompt cancelled' : 'Hello, ' + name;
+  });
+  document.getElementById('open-popup').addEventListener('click', () => window.open('newtab.html?popup=1', 'help', 'width=520,height=420'));
+</script>
+</body>
+</html>

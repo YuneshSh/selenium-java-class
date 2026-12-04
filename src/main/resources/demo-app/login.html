@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Login - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <div class="card" style="max-width: 420px">
+    <h1>Log in</h1>
+    <form id="login-form" novalidate>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="standard_user" autocomplete="username">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="secret123" autocomplete="current-password">
+      <label class="inline"><input type="checkbox" id="remember" name="remember"> Remember me</label>
+      <p class="error-message" id="error" role="alert"></p>
+      <button type="submit" id="login-button" data-testid="login-button">Log in</button>
+      <a href="#" id="forgot" class="muted" style="margin-left: 12px">Forgot password?</a>
+    </form>
+    <p class="muted" style="margin-top: 16px">Try <code>standard_user</code> / <code>secret123</code>. <code>locked_user</code> is locked.</p>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const error = document.getElementById('error');
+    const button = document.getElementById('login-button');
+    error.textContent = '';
+    button.disabled = true;
+    button.textContent = 'Logging in...';
+    const body = new URLSearchParams(new FormData(e.target));
+    const res = await fetch('/api/login', { method: 'POST', body });
+    const data = await res.json();
+    // A short pause, like a real backend: tests must wait, not assume.
+    setTimeout(() => {
+      button.disabled = false;
+      button.textContent = 'Log in';
+      if (res.ok) location.href = 'account.html';
+      else error.textContent = data.error;
+    }, 300);
+  });
+</script>
+</body>
+</html>

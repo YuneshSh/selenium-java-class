@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Shop - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Products</h1>
+  <div class="card inline" id="filters">
+    <label for="search" style="display:block; font-weight:600">Search</label>
+    <input type="text" id="search" name="search" placeholder="Search products" style="max-width: 280px">
+    <div style="margin-top: 12px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap">
+      <span>
+        <label for="sort" style="display:inline; font-weight:600">Sort by</label>
+        <select id="sort" name="sort" style="width: auto">
+          <option value="name-asc">Name (A to Z)</option>
+          <option value="name-desc">Name (Z to A)</option>
+          <option value="price-asc">Price (low to high)</option>
+          <option value="price-desc">Price (high to low)</option>
+        </select>
+      </span>
+      <label><input type="checkbox" id="in-stock" name="in-stock"> In stock only</label>
+      <!-- A "fake" dropdown built from divs: Select does not work on it (lesson 02). -->
+      <div class="custom-select" id="category-filter">
+        <div class="trigger" tabindex="0">All categories</div>
+        <ul class="hidden" role="listbox">
+          <li role="option" data-value="">All categories</li>
+          <li role="option" data-value="Bags">Bags</li>
+          <li role="option" data-value="Accessories">Accessories</li>
+          <li role="option" data-value="Clothing">Clothing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p id="result-count" class="muted"></p>
+  <div class="grid" id="products"><div class="spinner" id="loading"></div></div>
+</main>
+<script src="nav.js"></script>
+<script>
+  let products = [];
+  let category = '';
+  const rand = () => Math.random().toString(36).slice(2, 7);
+
+  function render() {
+    const term = document.getElementById('search').value.trim().toLowerCase();
+    const inStock = document.getElementById('in-stock').checked;
+    const [key, dir] = document.getElementById('sort').value.split('-');
+    let list = products
+      .filter(p => p.name.toLowerCase().includes(term))
+      .filter(p => !inStock || p.stock > 0)
+      .filter(p => !category || p.category === category);
+    list.sort((a, b) => (key === 'name' ? a.name.localeCompare(b.name) : a.price - b.price) * (dir === 'asc' ? 1 : -1));
+
+    const box = document.getElementById('products');
+    box.innerHTML = '';
+    for (const p of list) {
+      const card = document.createElement('div');
+      card.className = 'card product-card';
+      card.dataset.id = p.id;
+      // The button id changes on every render (like many real apps): never locate by it.
+      card.innerHTML = `
+        <h3 class="product-name">${p.name}</h3>
+        <p class="muted">${p.category}</p>
+        <p class="price">$${p.price.toFixed(2)}</p>
+        ${p.stock > 0 ? '' : '<p class="out-of-stock">Out of stock</p>'}
+        <button id="add-btn-${rand()}" class="add-to-cart" data-testid="add-${p.id}" ${p.stock > 0 ? '' : 'disabled'}>Add to cart</button>`;
+      card.querySelector('button').addEventListener('click', (e) => {
+        cart.add({ id: p.id, name: p.name, price: p.price });
+        e.target.textContent = 'Added';
+      });
+      box.appendChild(card);
+    }
+    document.getElementById('result-count').textContent = `${list.length} of ${products.length} products`;
+  }
+
+  fetch('/api/products').then(r => r.json()).then(data => {
+    products = data;
+    console.log(`Loaded ${data.length} products`);
+    // A small delay, so tests have to wait for the list.
+    setTimeout(render, 400);
+  });
+
+  ['search', 'in-stock', 'sort'].forEach(id => document.getElementById(id).addEventListener('input', render));
+  document.getElementById('sort').addEventListener('change', render);
+
+  const filter = document.getElementById('category-filter');
+  filter.querySelector('.trigger').addEventListener('click', () => filter.querySelector('ul').classList.toggle('hidden'));
+  filter.querySelectorAll('li').forEach(li => li.addEventListener('click', () => {
+    category = li.dataset.value;
+    filter.querySelector('.trigger').textContent = li.textContent;
+    filter.querySelector('ul').classList.add('hidden');
+    render();
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.howitclicks</groupId>
+  <artifactId>selenium-java-class</artifactId>
+  <version>1.0.0</version>
+  <name>Selenium with Java class</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <selenium.version>4.54.0</selenium.version>
+    <testng.version>7.12.0</testng.version>
+    <extentreports.version>5.1.2</extentreports.version>
+    <jackson.version>2.23.0</jackson.version>
+
+    <!-- Which TestNG suite file to run: mvn test -Dsuite=suites/smoke.xml -->
+    <suite>testng.xml</suite>
+  </properties>
+
+  <dependencies>
+    <!-- Selenium 4: WebDriver API + Chrome/Firefox/Edge drivers + Selenium Manager -->
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+
+    <!-- TestNG: the test runner (annotations, suites, DataProvider, listeners) -->
+    <dependency>
+      <groupId>org.testng</groupId>
+      <artifactId>testng</artifactId>
+      <version>${testng.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Extent Reports: HTML report (lesson 09) -->
+    <dependency>
+      <groupId>com.aventstack</groupId>
+      <artifactId>extentreports</artifactId>
+      <version>${extentreports.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Jackson: read JSON test data (lesson 06) -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Quiet logging for Selenium's dependencies -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>2.0.17</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.0</version>
+      </plugin>
+
+      <!-- Surefire runs TestNG. Pick a suite with -Dsuite=..., one class with -Dtest=...
+           Stay on 3.5.x: Surefire 3.6+ runs TestNG through the JUnit Platform and no longer reads testng.xml. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.6</version>
+        <configuration>
+          <suiteXmlFiles>
+            <suiteXmlFile>${suite}</suiteXmlFile>
+          </suiteXmlFiles>
+          <trimStackTrace>true</trimStackTrace>
+        </configuration>
+      </plugin>
+
+      <!-- mvn exec:java  -> starts the demo app on http://localhost:3200 -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.8.0</version>
+        <configuration>
+          <mainClass>demo.DemoServer</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

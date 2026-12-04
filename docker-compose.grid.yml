@@ -1,0 +1,38 @@
+# Selenium Grid 4 for lesson 12: one hub, one Chrome node, one Firefox node.
+#   docker compose -f docker-compose.grid.yml up -d
+#   open http://localhost:4444          (Grid UI: sessions, nodes, queue)
+#   open http://localhost:7900          (watch the Chrome node live, password: secret)
+#   mvn test -Dtest=Lesson12SeleniumGridTest -DgridUrl=http://localhost:4444 -DappHost=host.docker.internal
+#   docker compose -f docker-compose.grid.yml down
+services:
+  selenium-hub:
+    image: selenium/hub:4.54
+    ports:
+      - "4442:4442"
+      - "4443:4443"
+      - "4444:4444"
+
+  chrome:
+    image: selenium/node-chrome:4.54
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_EVENT_BUS_PUBLISH_PORT: 4442
+      SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+      SE_NODE_MAX_SESSIONS: 2
+    ports:
+      - "7900:7900"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the browser reach the demo app on your machine
+
+  firefox:
+    image: selenium/node-firefox:4.54
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_EVENT_BUS_PUBLISH_PORT: 4442
+      SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

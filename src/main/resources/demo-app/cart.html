@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Cart - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Your cart</h1>
+  <div class="card">
+    <table id="cart-table">
+      <thead><tr><th>Product</th><th>Price</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="empty" class="muted hidden">Your cart is empty.</p>
+    <p>Total: <strong id="total">$0.00</strong></p>
+  </div>
+  <div class="card" id="checkout">
+    <h2>Checkout</h2>
+    <form id="checkout-form" novalidate>
+      <label for="first-name">First name</label><input type="text" id="first-name" name="firstName">
+      <label for="last-name">Last name</label><input type="text" id="last-name" name="lastName">
+      <label for="postal-code">Postal code</label><input type="text" id="postal-code" name="postalCode">
+      <p class="error-message" id="checkout-error" role="alert"></p>
+      <button type="submit" id="place-order">Place order</button>
+    </form>
+  </div>
+  <div class="card hidden" id="confirmation">
+    <h2 class="success">Thank you for your order!</h2>
+    <p>Order number: <strong id="order-number"></strong></p>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  function draw() {
+    const items = cart.items();
+    const body = document.querySelector('#cart-table tbody');
+    body.innerHTML = '';
+    items.forEach(p => {
+      const tr = document.createElement('tr');
+      tr.className = 'cart-item';
+      tr.innerHTML = `<td class="item-name">${p.name}</td><td class="item-price">$${p.price.toFixed(2)}</td><td><button class="secondary remove">Remove</button></td>`;
+      tr.querySelector('.remove').addEventListener('click', () => { cart.remove(p.id); draw(); });
+      body.appendChild(tr);
+    });
+    document.getElementById('empty').classList.toggle('hidden', items.length > 0);
+    document.getElementById('total').textContent = '$' + items.reduce((s, p) => s + p.price, 0).toFixed(2);
+  }
+  draw();
+  document.getElementById('checkout-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const err = document.getElementById('checkout-error');
+    if (cart.items().length === 0) { err.textContent = 'Your cart is empty'; return; }
+    for (const [k, label] of [['firstName', 'First name'], ['lastName', 'Last name'], ['postalCode', 'Postal code']]) {
+      if (!f[k].trim()) { err.textContent = label + ' is required'; return; }
+    }
+    document.getElementById('order-number').textContent = 'CS-' + (1000 + Math.floor(Math.random() * 9000));
+    document.getElementById('checkout').classList.add('hidden');
+    document.getElementById('confirmation').classList.remove('hidden');
+    cart.clear();
+  });
+</script>
+</body>
+</html>

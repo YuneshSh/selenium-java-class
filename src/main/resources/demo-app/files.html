@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Files - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Upload and download</h1>
+  <div class="card">
+    <h2>Upload</h2>
+    <label for="file-upload">Choose a file</label>
+    <input type="file" id="file-upload" name="file">
+    <button id="upload-button" style="margin-top: 12px">Upload</button>
+    <p id="upload-result" class="success"></p>
+    <pre id="file-preview" class="muted"></pre>
+  </div>
+  <div class="card">
+    <h2>Download</h2>
+    <p><a href="/download/orders.csv" id="download-csv">Download orders.csv</a> (from the server)</p>
+    <p><button class="secondary" id="download-json">Download report.json</button> (generated in the browser)</p>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  document.getElementById('upload-button').addEventListener('click', async () => {
+    const file = document.getElementById('file-upload').files[0];
+    const out = document.getElementById('upload-result');
+    if (!file) { out.className = 'error-message'; out.textContent = 'Please choose a file'; return; }
+    out.className = 'success';
+    out.textContent = `Uploaded ${file.name} (${file.size} bytes)`;
+    document.getElementById('file-preview').textContent = (await file.text()).split('\n')[0];
+  });
+  document.getElementById('download-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ report: 'daily', passed: 42, failed: 0 }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'report.json';
+    a.click();
+  });
+</script>
+</body>
+</html>

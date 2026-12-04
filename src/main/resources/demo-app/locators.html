@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Locators - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Locator practice</h1>
+
+  <div class="card">
+    <h2>Team</h2>
+    <!-- No ids on rows: find a row by its text, then the button inside it (XPath axes). -->
+    <table id="team">
+      <thead><tr><th>Name</th><th>Role</th><th>City</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Ava Perera</td><td>QA Engineer</td><td>Colombo</td><td><button class="edit">Edit</button></td></tr>
+        <tr><td>Ben Silva</td><td>Developer</td><td>Kandy</td><td><button class="edit">Edit</button></td></tr>
+        <tr><td>Chloe Fernando</td><td>QA Lead</td><td>Galle</td><td><button class="edit">Edit</button></td></tr>
+        <tr><td>Dev Kumar</td><td>Product Owner</td><td>Colombo</td><td><button class="edit">Edit</button></td></tr>
+      </tbody>
+    </table>
+    <p id="edit-result" class="muted"></p>
+  </div>
+
+  <div class="card">
+    <h2>Newsletter</h2>
+    <!-- Relative locators: "the button to the right of the email field". -->
+    <div style="display: flex; gap: 12px; align-items: center">
+      <input type="email" id="newsletter-email" placeholder="you@example.com" style="max-width: 280px">
+      <button class="secondary" id="subscribe">Subscribe</button>
+    </div>
+    <p style="margin-top: 16px"><a href="https://github.com/YuneshSh/selenium-java-class" id="repo-link">Course repository on GitHub</a></p>
+    <p><a href="shop.html" class="nav-link" title="Go to the shop">Browse all products</a></p>
+    <p id="msg" class="success"></p>
+  </div>
+
+  <div class="card">
+    <h2>Dynamic attributes</h2>
+    <button id="btn-7731-save" class="btn btn-primary" data-action="save">Save</button>
+    <button id="btn-1182-cancel" class="btn btn-secondary" data-action="cancel">Cancel</button>
+    <p id="action-result"></p>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  document.querySelectorAll('#team .edit').forEach(btn => btn.addEventListener('click', () => {
+    document.getElementById('edit-result').textContent = 'Editing ' + btn.closest('tr').cells[0].textContent;
+  }));
+  document.getElementById('subscribe').addEventListener('click', () => {
+    document.getElementById('msg').textContent = 'Subscribed ' + document.getElementById('newsletter-email').value;
+  });
+  document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('action-result').textContent = b.dataset.action + ' clicked';
+  }));
+</script>
+</body>
+</html>

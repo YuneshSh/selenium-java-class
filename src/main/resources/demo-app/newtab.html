@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Terms and help - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="page-heading">Terms and conditions</h1>
+    <p>This page opened in a new tab or window. Selenium must switch to it with <code>driver.switchTo().window(handle)</code>.</p>
+    <button class="secondary" id="close-me" onclick="window.close()">Close this window</button>
+  </div>
+</main>
+<script>
+  if (location.search.includes('popup')) document.getElementById('page-heading').textContent = 'Help centre';
+</script>
+</body>
+</html>

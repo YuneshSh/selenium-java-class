@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  parallel="methods": every test METHOD may run on its own thread (lesson 11).
+  Only safe when tests share nothing: no fields written by one test and read by another.
+  mvn test -Dsuite=suites/parallel-methods.xml
+-->
+<suite name="Parallel methods" parallel="methods" thread-count="4">
+    <test name="Independent tests">
+        <classes>
+            <class name="lessons.Lesson05PageObjectModelTest"/>
+            <class name="lessons.Lesson07AlertsFramesWindowsTest"/>
+        </classes>
+    </test>
+</suite>

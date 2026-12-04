@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Waits - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Wait practice</h1>
+
+  <div class="card">
+    <h2>1. Element that does not exist yet</h2>
+    <button id="start-loading">Start loading</button>
+    <div id="loader-area"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Button that becomes enabled</h2>
+    <button class="secondary" id="enable-trigger">Enable in 1.5 s</button>
+    <button id="enable-later" disabled>I am disabled</button>
+    <p id="enable-result"></p>
+  </div>
+
+  <div class="card">
+    <h2>3. Spinner that goes away</h2>
+    <button class="secondary" id="save">Save</button>
+    <div class="spinner hidden" id="busy"></div>
+    <p id="save-result"></p>
+  </div>
+
+  <div class="card">
+    <h2>4. Text that changes</h2>
+    <button class="secondary" id="start-progress">Start download</button>
+    <p>Progress: <strong id="progress">0%</strong></p>
+  </div>
+
+  <div class="card">
+    <h2>5. List that re-renders (stale elements)</h2>
+    <ul id="items"><li>Apple</li><li>Banana</li><li>Cherry</li></ul>
+    <button class="secondary" id="refresh-list">Refresh list</button>
+  </div>
+
+  <div class="card">
+    <h2>6. Slow API call</h2>
+    <button class="secondary" id="call-api">Call slow API</button>
+    <p id="api-result"></p>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  document.getElementById('start-loading').addEventListener('click', () => {
+    const area = document.getElementById('loader-area');
+    area.innerHTML = '<div class="spinner" id="loading"></div>';
+    setTimeout(() => { area.innerHTML = '<h3 id="result">Hello World!</h3>'; }, 2000);
+  });
+
+  document.getElementById('enable-trigger').addEventListener('click', () => {
+    setTimeout(() => {
+      const b = document.getElementById('enable-later');
+      b.disabled = false;
+      b.textContent = 'Click me now';
+    }, 1500);
+  });
+  document.getElementById('enable-later').addEventListener('click', () => {
+    document.getElementById('enable-result').textContent = 'Clicked!';
+  });
+
+  document.getElementById('save').addEventListener('click', () => {
+    const busy = document.getElementById('busy');
+    busy.classList.remove('hidden');
+    document.getElementById('save-result').textContent = '';
+    setTimeout(() => {
+      busy.classList.add('hidden');
+      document.getElementById('save-result').textContent = 'Saved';
+    }, 1200);
+  });
+
+  document.getElementById('start-progress').addEventListener('click', () => {
+    let p = 0;
+    const el = document.getElementById('progress');
+    const t = setInterval(() => { p += 10; el.textContent = p + '%'; if (p >= 100) clearInterval(t); }, 200);
+  });
+
+  document.getElementById('refresh-list').addEventListener('click', () => {
+    // Replaces every <li>: old WebElement references now point at nodes that are gone.
+    const ul = document.getElementById('items');
+    setTimeout(() => { ul.innerHTML = '<li>Apple</li><li>Banana</li><li>Cherry</li><li>Dragon fruit</li>'; }, 300);
+  });
+
+  document.getElementById('call-api').addEventListener('click', async () => {
+    const out = document.getElementById('api-result');
+    out.textContent = 'Loading...';
+    const data = await (await fetch('/api/slow?ms=1500')).json();
+    out.textContent = 'Waited ' + data.waitedMs + ' ms';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+Hello from the Selenium with Java class
+Second line

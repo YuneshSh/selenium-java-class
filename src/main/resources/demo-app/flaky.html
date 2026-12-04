@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Flaky - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Flaky on purpose</h1>
+  <p class="muted">Each widget has random timing. A test with Thread.sleep() passes sometimes and fails sometimes. A test with the right wait passes every time.</p>
+
+  <div class="card">
+    <h2>Random delay</h2>
+    <button id="random-delay-btn">Load message</button>
+    <div id="late-area"></div>
+  </div>
+
+  <div class="card">
+    <h2>Short-lived toast</h2>
+    <button class="secondary" id="toast-btn">Save settings</button>
+  </div>
+
+  <div class="card" style="overflow: hidden">
+    <h2>Sliding button</h2>
+    <button class="secondary" id="slide-trigger">Show offer</button>
+    <button id="offer-btn" class="hidden" style="transition: transform 0.8s; transform: translateX(600px)">Claim offer</button>
+    <p id="offer-result"></p>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  const between = (min, max) => min + Math.floor(Math.random() * (max - min));
+  document.getElementById('random-delay-btn').addEventListener('click', () => {
+    document.getElementById('late-area').innerHTML = '';
+    setTimeout(() => { document.getElementById('late-area').innerHTML = '<p id="late-message" class="success">Here I am!</p>'; }, between(200, 2500));
+  });
+  document.getElementById('toast-btn').addEventListener('click', () => {
+    setTimeout(() => {
+      const t = document.createElement('div');
+      t.className = 'toast'; t.id = 'toast'; t.textContent = 'Settings saved';
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 1500);
+    }, between(100, 800));
+  });
+  document.getElementById('slide-trigger').addEventListener('click', () => {
+    const b = document.getElementById('offer-btn');
+    b.classList.remove('hidden');
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transform = 'translateX(0)'; }));
+  });
+  document.getElementById('offer-btn').addEventListener('click', () => document.getElementById('offer-result').textContent = 'Offer claimed');
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+username,password,expectedError
+standard_user,wrong,Invalid username or password
+unknown_user,secret123,Invalid username or password
+locked_user,secret123,This account is locked
+,secret123,Username and password are required
+standard_user,,Username and password are required

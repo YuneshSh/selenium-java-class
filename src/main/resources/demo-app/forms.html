@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Forms - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Registration form</h1>
+  <form class="card" id="register-form" novalidate>
+    <label for="full-name">Full name</label>
+    <input type="text" id="full-name" name="fullName" value="">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email">
+    <label for="bio">About you</label>
+    <textarea id="bio" name="bio" rows="3">Prefilled text that the test must clear first.</textarea>
+
+    <label for="country">Country (a real &lt;select&gt;)</label>
+    <select id="country" name="country">
+      <option value="">Choose...</option>
+      <option value="lk">Sri Lanka</option>
+      <option value="in">India</option>
+      <option value="uk">United Kingdom</option>
+      <option value="us">United States</option>
+      <option value="au" disabled>Australia (coming soon)</option>
+    </select>
+
+    <label for="skills">Skills (multi-select: hold Ctrl/Cmd)</label>
+    <select id="skills" name="skills" multiple size="4">
+      <option value="java">Java</option>
+      <option value="selenium">Selenium</option>
+      <option value="sql">SQL</option>
+      <option value="api">API testing</option>
+    </select>
+
+    <label>Experience</label>
+    <div class="inline" id="experience">
+      <label><input type="radio" name="experience" value="junior" id="exp-junior"> Junior</label>
+      <label><input type="radio" name="experience" value="mid" id="exp-mid"> Mid</label>
+      <label><input type="radio" name="experience" value="senior" id="exp-senior"> Senior</label>
+    </div>
+
+    <label>Interests</label>
+    <div class="inline">
+      <label><input type="checkbox" name="interests" value="ui" id="int-ui" checked> UI automation</label>
+      <label><input type="checkbox" name="interests" value="api" id="int-api"> API automation</label>
+      <label><input type="checkbox" name="interests" value="perf" id="int-perf"> Performance</label>
+    </div>
+
+    <label for="start-date">Start date</label>
+    <input type="date" id="start-date" name="startDate">
+
+    <label for="readonly-code">Referral code (read-only)</label>
+    <input type="text" id="readonly-code" value="HIC-2026" readonly>
+
+    <label class="inline"><input type="checkbox" id="terms" name="terms"> I accept the terms</label>
+    <p class="error-message" id="form-error" role="alert"></p>
+    <button type="submit" id="submit">Register</button>
+    <button type="reset" class="secondary" id="reset">Reset</button>
+  </form>
+  <pre class="card hidden" id="summary"></pre>
+</main>
+<script src="nav.js"></script>
+<script>
+  document.getElementById('register-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const err = document.getElementById('form-error');
+    err.textContent = '';
+    if (!form.fullName.value.trim()) { err.textContent = 'Full name is required'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.value)) { err.textContent = 'Enter a valid email'; return; }
+    if (!form.terms.checked) { err.textContent = 'You must accept the terms'; return; }
+    const data = {
+      fullName: form.fullName.value,
+      email: form.email.value,
+      bio: form.bio.value,
+      country: form.country.value,
+      skills: [...form.skills.selectedOptions].map(o => o.value),
+      experience: (form.querySelector('[name=experience]:checked') || {}).value || null,
+      interests: [...form.querySelectorAll('[name=interests]:checked')].map(c => c.value),
+      startDate: form.startDate.value,
+    };
+    const summary = document.getElementById('summary');
+    summary.textContent = JSON.stringify(data, null, 2);
+    summary.classList.remove('hidden');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[
+  { "name": "Backpack",      "price": "$29.99", "inStock": true },
+  { "name": "Bike Light",    "price": "$9.99",  "inStock": true },
+  { "name": "Bolt T-Shirt",  "price": "$15.99", "inStock": false },
+  { "name": "Fleece Jacket", "price": "$49.99", "inStock": true },
+  { "name": "Onesie",        "price": "$7.99",  "inStock": true },
+  { "name": "Water Bottle",  "price": "$12.50", "inStock": false }
+]

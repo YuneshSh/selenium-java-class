@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Mouse and keyboard - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Mouse and keyboard</h1>
+
+  <div class="card">
+    <h2>Hover</h2>
+    <div class="menu" id="account-menu">
+      <button class="secondary">My account ▾</button>
+      <div class="submenu">
+        <a href="#" id="menu-orders">Orders</a>
+        <a href="#" id="menu-settings">Settings</a>
+      </div>
+    </div>
+    <span id="info-icon" style="margin-left: 24px; cursor: help">ⓘ Shipping info</span>
+    <span id="tooltip" class="muted hidden" style="margin-left: 8px">Free shipping over $50</span>
+    <p id="hover-result"></p>
+  </div>
+
+  <div class="card">
+    <h2>Double click and right click</h2>
+    <button class="secondary" id="dbl">Double-click me</button>
+    <div id="ctx-area" style="display: inline-block; margin-left: 16px; padding: 12px 20px; border: 1px dashed #aaa; border-radius: 6px">Right-click here</div>
+    <div class="context-menu hidden" id="ctx-menu"><div id="ctx-copy">Copy</div><div id="ctx-delete">Delete</div></div>
+    <p id="click-result"></p>
+  </div>
+
+  <div class="card">
+    <h2>Drag and drop</h2>
+    <div style="display: flex; gap: 40px; align-items: center">
+      <div class="drag-box" id="draggable">Drag me</div>
+      <div class="drop-zone" id="drop-zone">Drop here</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Keyboard</h2>
+    <input type="text" id="key-input" placeholder="Type here, try Ctrl+A, Enter, Escape">
+    <p>Last key: <strong id="key-result">none</strong></p>
+    <p>Submitted: <strong id="submitted">nothing yet</strong></p>
+  </div>
+
+  <div class="card">
+    <h2>Slider</h2>
+    <input type="range" id="volume" min="0" max="100" value="50" style="width: 300px">
+    <span id="volume-value">50</span>
+  </div>
+
+  <div class="card">
+    <h2>A button behind an overlay</h2>
+    <div style="position: relative; display: inline-block; padding: 8px">
+      <button id="covered-btn">Covered button</button>
+      <div class="overlay" id="cookie-overlay">Cookie banner</div>
+    </div>
+    <p id="covered-result"></p>
+  </div>
+
+  <div style="height: 2200px" class="muted">Scroll down...</div>
+  <div class="card" id="bottom">
+    <h2>Bottom of the page</h2>
+    <p id="lazy-content" class="muted">Not loaded yet</p>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  const hover = document.getElementById('hover-result');
+  document.getElementById('menu-orders').addEventListener('click', (e) => { e.preventDefault(); hover.textContent = 'Orders opened'; });
+  document.getElementById('menu-settings').addEventListener('click', (e) => { e.preventDefault(); hover.textContent = 'Settings opened'; });
+  const info = document.getElementById('info-icon'), tip = document.getElementById('tooltip');
+  info.addEventListener('mouseenter', () => tip.classList.remove('hidden'));
+  info.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+
+  const clickResult = document.getElementById('click-result');
+  document.getElementById('dbl').addEventListener('dblclick', () => clickResult.textContent = 'Double clicked');
+  const menu = document.getElementById('ctx-menu');
+  document.getElementById('ctx-area').addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    menu.style.left = e.pageX + 'px'; menu.style.top = e.pageY + 'px';
+    menu.classList.remove('hidden');
+  });
+  menu.querySelectorAll('div').forEach(d => d.addEventListener('click', () => { clickResult.textContent = d.textContent + ' chosen'; menu.classList.add('hidden'); }));
+
+  // Mouse-event drag and drop (works with Selenium's Actions class).
+  const box = document.getElementById('draggable'), zone = document.getElementById('drop-zone');
+  let dragging = false, startX, startY;
+  box.addEventListener('mousedown', (e) => { dragging = true; startX = e.clientX; startY = e.clientY; });
+  document.addEventListener('mousemove', (e) => { if (dragging) box.style.transform = `translate(${e.clientX - startX}px, ${e.clientY - startY}px)`; });
+  document.addEventListener('mouseup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    const r = zone.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    box.style.transform = '';
+    if (inside) { zone.textContent = 'Dropped!'; zone.style.borderColor = '#1a7f37'; }
+  });
+
+  const keyInput = document.getElementById('key-input');
+  keyInput.addEventListener('keydown', (e) => {
+    const mods = [e.ctrlKey && 'Control', e.metaKey && 'Meta', e.shiftKey && e.key !== 'Shift' && 'Shift', e.altKey && 'Alt'].filter(Boolean);
+    document.getElementById('key-result').textContent = [...mods, e.key].join('+');
+    if (e.key === 'Enter') document.getElementById('submitted').textContent = keyInput.value;
+    if (e.key === 'Escape') keyInput.value = '';
+  });
+
+  const vol = document.getElementById('volume');
+  vol.addEventListener('input', () => document.getElementById('volume-value').textContent = vol.value);
+
+  document.getElementById('covered-btn').addEventListener('click', () => document.getElementById('covered-result').textContent = 'Covered button clicked');
+
+  new IntersectionObserver((entries, obs) => {
+    if (entries[0].isIntersecting) {
+      setTimeout(() => { document.getElementById('lazy-content').textContent = 'Lazy content loaded'; }, 300);
+      obs.disconnect();
+    }
+  }).observe(document.getElementById('bottom'));
+</script>
+</body>
+</html>

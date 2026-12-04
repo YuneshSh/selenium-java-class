@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Console and network - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <h1>Console and network</h1>
+  <div class="card">
+    <h2>Console messages</h2>
+    <button id="log-info">console.log</button>
+    <button id="log-error" class="secondary">console.error</button>
+    <button id="throw-error" class="secondary">Throw an error</button>
+  </div>
+  <div class="card">
+    <h2>Data from the API</h2>
+    <p>Products: <strong id="product-count">...</strong></p>
+    <p>First product: <strong id="first-product">...</strong></p>
+    <p id="api-error" class="error-message"></p>
+    <button class="secondary" id="reload-products">Reload</button>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  document.getElementById('log-info').addEventListener('click', () => console.log('User clicked the log button'));
+  document.getElementById('log-error').addEventListener('click', () => console.error('Something went wrong'));
+  document.getElementById('throw-error').addEventListener('click', () => { throw new Error('Boom: unhandled error'); });
+
+  async function load() {
+    const err = document.getElementById('api-error');
+    err.textContent = '';
+    try {
+      const res = await fetch('/api/products');
+      if (!res.ok) throw new Error('Server error ' + res.status);
+      const data = await res.json();
+      document.getElementById('product-count').textContent = data.length;
+      document.getElementById('first-product').textContent = data.length ? data[0].name : 'none';
+    } catch (e) {
+      document.getElementById('product-count').textContent = '-';
+      err.textContent = 'Could not load products: ' + e.message;
+    }
+  }
+  load();
+  document.getElementById('reload-products').addEventListener('click', load);
+</script>
+</body>
+</html>

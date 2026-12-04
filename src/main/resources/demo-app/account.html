@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>My account - ClickShop</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="welcome">Loading...</h1>
+    <p class="muted">You are logged in. Your session lives in a cookie called <code>session</code>.</p>
+    <a class="button" href="shop.html" id="go-shopping">Go shopping</a>
+    <button class="secondary" id="logout">Log out</button>
+  </div>
+</main>
+<script src="nav.js"></script>
+<script>
+  fetch('/api/me').then(async (res) => {
+    if (!res.ok) { location.href = 'login.html?expired=1'; return; }
+    const me = await res.json();
+    document.getElementById('welcome').textContent = 'Welcome, ' + me.name;
+  });
+  document.getElementById('logout').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    location.href = 'login.html';
+  });
+</script>
+</body>
+</html>
